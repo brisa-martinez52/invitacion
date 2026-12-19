@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f2e9">
+  <meta name="description" content="Te invitamos a celebrar con nosotros una dulce revelación.">
+  <title>Una dulce revelación</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #f8f2e9;
+      --paper: #fffdf9;
+      --pink: #e8a7b9;
+      --pink-deep: #a85f76;
+      --blue: #9fcbe0;
+      --blue-deep: #547e91;
+      --ink: #514842;
+      --muted: #857970;
+      --line: #e9dfd4;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+
+    body.welcome-pending { overflow: hidden; }
+
+    a { color: inherit; }
+
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--cream);
+    }
+
+    .welcome-curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 1;
+      width: 52%;
+      transition: transform 1.45s cubic-bezier(.76, 0, .24, 1);
+    }
+
+    .welcome-curtain-left {
+      left: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 12px, rgba(120,50,70,.06) 12px 30px),
+        linear-gradient(90deg, #d8879c, #e8a7b9 78%, #d992a6);
+      box-shadow: inset -18px 0 30px rgba(111, 58, 72, .12);
+    }
+
+    .welcome-curtain-right {
+      right: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 12px, rgba(55,100,125,.06) 12px 30px),
+        linear-gradient(90deg, #9fcbe0, #b8dce9 78%, #91bfd4);
+      box-shadow: inset 18px 0 30px rgba(55, 100, 125, .12);
+    }
+
+    .welcome-panel {
+      position: relative;
+      z-index: 2;
+      width: min(440px, calc(100% - 40px));
+      padding: 38px 28px;
+      border: 1px solid rgba(255, 255, 255, .75);
+      border-radius: 24px;
+      background: rgba(255, 253, 249, .94);
+      box-shadow: 0 18px 60px rgba(81, 72, 66, .18);
+      text-align: center;
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .welcome-panel h1 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 8vw, 3.2rem);
+      font-weight: 400;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+    }
+
+    .welcome-panel p:not(.eyebrow) { margin: 0 0 22px; color: var(--muted); }
+    .welcome-panel .eyebrow { margin-bottom: 12px; }
+
+    .welcome-note {
+      display: block;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .welcome-screen.is-opening .welcome-curtain-left { transform: translateX(-102%); }
+    .welcome-screen.is-opening .welcome-curtain-right { transform: translateX(102%); }
+    .welcome-screen.is-opening .welcome-panel { opacity: 0; transform: translateY(8px) scale(.98); }
+    .welcome-screen.is-opening { pointer-events: none; }
+
+    .music-control {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 19;
+    }
+
+    .music-control[hidden] { display: none; }
+
+    .music-toggle {
+      min-height: 44px;
+      padding: 10px 17px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--pink-deep);
+      box-shadow: 0 5px 18px rgba(81, 72, 66, .18);
+      color: white;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .music-toggle:hover { background: #914b63; }
+
+    .music-status {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: min(300px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: 0 5px 18px rgba(81, 72, 66, .12);
+      color: var(--ink);
+      font-size: .82rem;
+    }
+
+    .music-status:empty { display: none; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: 14px max(28px, calc((100% - 1104px) / 2));
+      border-bottom: 1px solid rgba(233, 223, 212, .8);
+      background: rgba(255, 253, 249, .94);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      color: var(--pink-deep);
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-style: italic;
+      text-decoration: none;
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 28px;
+      font-size: .88rem;
+    }
+
+    .site-nav a { text-decoration: none; }
+    .site-nav a:hover { color: var(--pink-deep); }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 580px;
+      place-items: center;
+      overflow: hidden;
+      padding: 72px 24px 96px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 18% 80%, rgba(232, 167, 185, .68), transparent 42%),
+        radial-gradient(ellipse at 84% 18%, rgba(159, 203, 224, .76), transparent 42%),
+        var(--cream);
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border: 1px solid rgba(168, 95, 118, .18);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .hero::before { top: 44px; left: -118px; }
+    .hero::after { right: -112px; bottom: 42px; width: 290px; height: 290px; }
+
+    .hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--pink-deep);
+      font-size: .77rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3.2rem, 8vw, 6.8rem);
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+
+    .hero-names {
+      margin: 24px 0 12px;
+      color: var(--pink-deep);
+      font-family: var(--serif);
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      font-style: italic;
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 101;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confetti-fall var(--fall-duration) cubic-bezier(.2, .65, .35, 1) var(--fall-delay) forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translate3d(0, -4vh, 0) rotate(0); opacity: 0; }
+      12% { opacity: .95; }
+      100% { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)); opacity: 0; }
+    }
+
+    .hero-copy {
+      max-width: 520px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .hero-date {
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+      margin: 28px 0;
+      padding: 10px 19px;
+      border: 1px solid rgba(168, 95, 118, .25);
+      border-radius: 999px;
+      background: rgba(255, 253, 249, .7);
+      font-size: .95rem;
+    }
+
+    .hero-date span + span::before { margin-right: 12px; color: var(--pink-deep); content: "·"; }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--pink-deep);
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease;
+      cursor: pointer;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #914b63; }
+    .button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--blue-deep);
+      outline-offset: 3px;
+    }
+
+    .section {
+      padding: 88px 24px;
+      scroll-margin-top: 82px;
+    }
+
+    .section-inner { max-width: 1040px; margin: 0 auto; }
+    .section-heading { max-width: 620px; margin: 0 auto 42px; text-align: center; }
+
+    .section-heading h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      letter-spacing: -.035em;
+    }
+
+    .section-heading p:last-child { margin: 0; color: var(--muted); }
+
+    .details {
+      background: var(--paper);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .detail-card {
+      padding: 27px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff5f7;
+      text-align: center;
+    }
+
+    .detail-card:nth-child(2) { background: #f1f8fb; }
+    .detail-card:nth-child(3) { background: #fbf5ec; }
+
+    .detail-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #f3d4dd;
+      color: var(--pink-deep);
+      font-size: 1.2rem;
+    }
+
+    .detail-card:nth-child(2) .detail-icon { background: #d6eaf2; color: var(--blue-deep); }
+    .detail-card h3 { margin: 0 0 6px; font-size: 1.35rem; }
+    .detail-card p { margin: 0; color: var(--muted); }
+
+    .party-guide {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .guide-card {
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f7e0e6;
+    }
+
+    .guide-card:nth-child(2) { background: #e0eff5; }
+    .guide-card h3 { margin: 0 0 8px; font-size: 1.45rem; }
+    .guide-card p { margin: 0; color: var(--muted); }
+    .guide-card strong { color: var(--ink); }
+
+    .gallery { background: var(--cream); }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .photo-placeholder {
+      display: grid;
+      min-height: 300px;
+      place-items: center;
+      overflow: hidden;
+      margin: 0;
+      border: 8px solid var(--paper);
+      border-radius: 5px;
+      box-shadow: 0 10px 30px rgba(81, 72, 66, .08);
+      text-align: center;
+    }
+
+    .photo-placeholder img {
+      width: 100%;
+      height: 300px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .photo-placeholder:nth-child(1) { background: linear-gradient(145deg, #edc0cc, #f8e8e2 65%); transform: rotate(-2deg); }
+    .photo-placeholder:nth-child(2) { background: linear-gradient(145deg, #b9dbe9, #f3eee5 65%); }
+    .photo-placeholder:nth-child(3) { background: linear-gradient(145deg, #f1dfca, #d7e8ee 65%); transform: rotate(2deg); }
+    .photo-placeholder:nth-child(4) { background: #e8d6df; transform: rotate(2deg); }
+    .photo-placeholder:nth-child(5) { background: #d7e8ee; }
+    .photo-placeholder:nth-child(6) { background: #f1dfca; transform: rotate(-2deg); }
+
+    .photo-placeholder figcaption {
+      padding: 18px;
+      color: #76665e;
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-style: italic;
+    }
+
+    .camera {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--sans);
+      font-size: 1.8rem;
+      font-style: normal;
+    }
+
+    .rsvp {
+      background:
+        radial-gradient(ellipse at 0% 100%, rgba(232, 167, 185, .52), transparent 42%),
+        radial-gradient(ellipse at 100% 0%, rgba(159, 203, 224, .62), transparent 42%),
+        var(--paper);
+    }
+
+    .rsvp-card {
+      max-width: 650px;
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 253, 249, .92);
+      box-shadow: 0 16px 45px rgba(81, 72, 66, .08);
+    }
+
+    .rsvp-card form { display: grid; gap: 17px; }
+    .field { display: grid; gap: 7px; }
+    .field label { font-size: .92rem; font-weight: 600; }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid #dcd1c7;
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .field textarea { min-height: 92px; resize: vertical; }
+    .field-hint { color: var(--muted); font-size: .83rem; }
+    .rsvp-card .button { width: 100%; margin-top: 4px; }
+
+    .form-status {
+      min-height: 1.5em;
+      margin: 0;
+      color: var(--blue-deep);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .form-status.is-error { color: #9c3e45; }
+    .form-status.is-success { color: #436e55; }
+    .privacy-note { margin: 18px 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
+
+    .honeypot {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    footer {
+      padding: 28px 20px;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .welcome-panel { padding: 32px 22px; }
+      .site-header { padding: 14px 20px; }
+      .site-nav { gap: 14px; font-size: .8rem; }
+      .hero { min-height: 530px; }
+      .section { padding: 68px 20px; }
+      .details-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+      .party-guide { grid-template-columns: 1fr; max-width: 420px; margin: 18px auto 0; }
+      .photo-grid { grid-template-columns: 1fr; max-width: 420px; gap: 24px; margin: 0 auto; }
+      .photo-placeholder { min-height: 260px; }
+      .photo-placeholder img { height: 260px; }
+    }
+
+    @media (max-width: 390px) {
+      .brand { font-size: 1rem; }
+      .site-nav { gap: 10px; font-size: .74rem; }
+      .hero-date { gap: 7px; font-size: .85rem; }
+      .hero-date span + span::before { margin-right: 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="welcome-pending">
+  <section class="welcome-screen" id="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div class="welcome-curtain welcome-curtain-left" aria-hidden="true"></div>
+    <div class="welcome-curtain welcome-curtain-right" aria-hidden="true"></div>
+    <div class="welcome-panel">
+      <p class="eyebrow">Una sorpresa está por llegar</p>
+      <h1 id="welcome-title">¿Niña o niño?</h1>
+      <p id="welcome-description">Acompañanos a descubrirlo. Abrí la invitación para comenzar.</p>
+      <button class="button" id="open-invitation" type="button" autofocus>Abrir invitación</button>
+    </div>
+  </section>
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <audio id="background-music" src="Coldplay - A Sky Full Of Stars (Lyrics) - Loku.mp3" loop preload="none"></audio>
+  <div class="music-control" id="music-control" hidden>
+    <p class="music-status" id="music-status" role="status" aria-live="polite"></p>
+    <button class="music-toggle" id="music-toggle" type="button">♫ Pausar música</button>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#inicio">Una dulce revelación</a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="#detalles">Detalles</a>
+      <a href="#fotos">Fotos</a>
+      <a href="#confirmar">Confirmar</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
+        <p class="eyebrow">Una sorpresa está por llegar</p>
+        <h1>¿Niña o niño?</h1>
+        <p class="hero-names">¿Izel Martina o Lionel Martin?</p>
+        <p class="hero-copy">Hay momentos que se vuelven inolvidables cuando se comparten. ¡Nos encantaría celebrar esta dulce espera con vos!</p>
+        <p class="hero-date"><span>11 de enero</span><span>15:30 hs</span></p>
+        <div><a class="button" href="#confirmar">Quiero acompañarlos</a></div>
+      </div>
+    </section>
+
+    <section class="section details" id="detalles">
+      <div class="section-inner">
+        <div class="section-heading">
+          <p class="eyebrow">Guardá la fecha</p>
+          <h2>Un día para celebrar</h2>
+          <p>Tu presencia hará que este momento sea todavía más especial.</p>
+        </div>
+        <div class="details-grid">
+          <article class="detail-card">
+            <span class="detail-icon" aria-hidden="true">♡</span>
+            <h3>Cuándo</h3>
+            <p>11 de enero<br>15:30 h</p>
+          </article>
+          <article class="detail-card">
+            <span class="detail-icon" aria-hidden="true">✦</span>
+            <h3>Dónde</h3>
+            <p>Calle Las Catalpas 4195</p>
+          </article>
+          <article class="detail-card">
+            <span class="detail-icon" aria-hidden="true">♡</span>
+            <h3>Qué celebramos</h3>
+            <p>¡La gran revelación!
+          </article>
+        </div>
+        <div class="party-guide">
+          <article class="guide-card">
+            <h3>Dress code: elegí tu team</h3>
+            <p><strong>Rosa:</strong> team nena · <strong>Celeste:</strong> team nene · <strong>Beige:</strong> si todavía no lo tenés decidido.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Un regalito opcional</h3>
+            <p>Podés elegir el color de tu team: <strong> pañales celestes o amarillos</strong> para team nene, y <strong>pañales rojos o toallitas húmedas</strong> para team nena.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section gallery" id="fotos">
+      <div class="section-inner">
+        <div class="section-heading">
+          <p class="eyebrow">Pequeños recuerdos</p>
+          <h2>Nuestra dulce espera</h2>
+          <p>Algunos de nuestros momentos favoritos.</p>
+        </div>
+        <div class="photo-grid" aria-label="Galería de fotos">
+          <figure class="photo-placeholder">
+            <img src="fotos/foto%20pancita.jpeg" alt="Foto de la pancita">
+          </figure>
+          <figure class="photo-placeholder">
+            <img src="fotos/foto%20juntos.jpeg" alt="Foto juntos">
+          </figure>
+          <figure class="photo-placeholder">
+            <img src="fotos/foto%20juntos%20con%20rufi.jpeg" alt="Foto juntos con Rufi">
+          </figure>
+          <figure class="photo-placeholder">
+            <img src="fotos/foto%20sola%201.jpeg" alt="Foto individual">
+          </figure>
+          <figure class="photo-placeholder">
+            <img src="fotos/foto%20sola%202.jpeg" alt="Otra foto individual">
+          </figure>
+          <figure class="photo-placeholder">
+            <img src="fotos/foto parada 2.jpeg" alt="Foto individual parada">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section rsvp" id="confirmar">
+      <div class="section-inner">
+        <div class="section-heading">
+          <p class="eyebrow">Nos encantaría contar con vos</p>
+          <h2>¿Venís a celebrar?</h2>
+          <p>Completá el formulario para confirmar tu asistencia.</p>
+        </div>
+        <div class="rsvp-card">
+          <form id="rsvp-form" action="https://formsubmit.co/ajax/martinez.brisa.pasantias@gmail.com" method="POST">
+            <input type="hidden" name="_subject" value="Nueva confirmación - Invitación baby shower">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_captcha" value="false">
+            <div class="field">
+              <label for="guest-name">Tu nombre</label>
+              <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="attendance">¿Vas a acompañarnos?</label>
+              <select id="attendance" name="attendance" required>
+                <option value="">Elegí una opción</option>
+                <option value="Sí">¡Sí, ahí estaré!</option>
+                <option value="No">Esta vez no podré</option>
+              </select>
+            </div>
+            <div class="field" id="party-size-field">
+              <label for="party-size">¿Cuántas personas asistirán?</label>
+              <input id="party-size" name="partySize" type="number" min="1" max="12" value="1" inputmode="numeric">
+              <span class="field-hint">Contate en el total, por favor.</span>
+            </div>
+            <div class="field">
+              <label for="message">Un mensajito (opcional)</label>
+              <textarea id="message" name="message" maxlength="500" placeholder="Dejanos unas palabras..."></textarea>
+            </div>
+            <div class="honeypot" aria-hidden="true">
+              <label for="honey">No completar este campo</label>
+              <input id="honey" name="_honey" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <button class="button" type="submit">Enviar confirmación</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <p class="privacy-note">Tu respuesta se enviará por mail para organizar la celebración.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Con mucho amor, esperamos compartir este día con vos ♡</footer>
+
+  <script>
+    (function () {
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const openInvitation = document.getElementById("open-invitation");
+      const leftCurtain = welcomeScreen.querySelector(".welcome-curtain-left");
+      const confettiLayer = document.getElementById("confetti-layer");
+      const backgroundMusic = document.getElementById("background-music");
+      const musicControl = document.getElementById("music-control");
+      const musicToggle = document.getElementById("music-toggle");
+      const musicStatus = document.getElementById("music-status");
+      let invitationOpened = false;
+
+      function launchConfetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const colors = ["#e8a7b9", "#9fcbe0"];
+        for (let i = 0; i < 48; i += 1) {
+          const paper = document.createElement("span");
+          paper.className = "confetti-piece";
+          paper.style.left = Math.random() * 100 + "%";
+          paper.style.width = 5 + Math.random() * 6 + "px";
+          paper.style.height = 8 + Math.random() * 8 + "px";
+          paper.style.backgroundColor = colors[i % colors.length];
+          paper.style.setProperty("--fall-duration", 5.5 + Math.random() * 2.5 + "s");
+          paper.style.setProperty("--fall-delay", Math.random() * 1.5 + "s");
+          paper.style.setProperty("--drift", Math.round(Math.random() * 180 - 90) + "px");
+          paper.style.setProperty("--spin", Math.round(Math.random() * 720 + 360) + "deg");
+          confettiLayer.appendChild(paper);
+        }
+
+        window.setTimeout(function () {
+          confettiLayer.replaceChildren();
+        }, 10500);
+      }
+
+      function finishOpening() {
+        if (invitationOpened) return;
+        invitationOpened = true;
+        welcomeScreen.remove();
+        document.body.classList.remove("welcome-pending");
+        musicControl.hidden = false;
+      }
+
+      function playMusic() {
+        backgroundMusic.play()
+          .then(function () {
+            musicToggle.textContent = "♫ Pausar música";
+            musicStatus.textContent = "";
+          })
+          .catch(function () {
+            musicToggle.textContent = "♫ Reproducir música";
+            musicStatus.textContent = "Para escuchar música, agregá un MP3 llamado cancion.mp3 junto a la página.";
+          });
+      }
+
+      openInvitation.addEventListener("click", function () {
+        openInvitation.disabled = true;
+        welcomeScreen.setAttribute("aria-hidden", "true");
+        welcomeScreen.classList.add("is-opening");
+        launchConfetti();
+        playMusic();
+        leftCurtain.addEventListener("transitionend", finishOpening, { once: true });
+        window.setTimeout(finishOpening, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 1700);
+      });
+
+      musicToggle.addEventListener("click", function () {
+        if (backgroundMusic.paused) {
+          playMusic();
+        } else {
+          backgroundMusic.pause();
+          musicToggle.textContent = "♫ Reproducir música";
+          musicStatus.textContent = "";
+        }
+      });
+
+      const form = document.getElementById("rsvp-form");
+      const attendance = document.getElementById("attendance");
+      const partySize = document.getElementById("party-size");
+      const partySizeField = document.getElementById("party-size-field");
+      const status = document.getElementById("form-status");
+      const submitButton = form.querySelector('button[type="submit"]');
+
+      function updatePartySize() {
+        const attending = attendance.value === "Sí";
+        partySizeField.hidden = attendance.value === "No";
+        partySize.required = attending;
+        if (!attending) partySize.value = "0";
+        else if (partySize.value === "0") partySize.value = "1";
+      }
+
+      attendance.addEventListener("change", updatePartySize);
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        status.className = "form-status";
+
+        const data = new FormData(form);
+        const response = {
+          name: data.get("name"),
+          attendance: data.get("attendance"),
+          partySize: Number(data.get("partySize")),
+          message: data.get("message"),
+          _subject: data.get("_subject"),
+          _template: data.get("_template"),
+          _captcha: data.get("_captcha"),
+          _honey: data.get("_honey")
+        };
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Enviando...";
+        status.textContent = "";
+
+        fetch(form.action, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(response)
+        })
+          .then(function (result) {
+            if (!result.ok) throw new Error("El servicio rechazó el envío.");
+            return result.json();
+          })
+          .then(function () {
+            form.reset();
+            updatePartySize();
+            status.textContent = "¡Gracias! Tu respuesta quedó registrada.";
+            status.classList.add("is-success");
+            submitButton.disabled = false;
+            submitButton.textContent = "Enviar confirmación";
+          })
+          .catch(function (error) {
+            status.textContent = error && error.message
+              ? "No pudimos enviar tu respuesta: " + error.message
+              : "No pudimos enviar tu respuesta. Por favor, intentá de nuevo.";
+            status.classList.add("is-error");
+            submitButton.disabled = false;
+            submitButton.textContent = "Enviar confirmación";
+          });
+      });
+
+      updatePartySize();
+    }());
+  </script>
+</body>
+</html>
