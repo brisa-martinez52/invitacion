@@ -811,17 +811,24 @@
         submitButton.textContent = "Enviando...";
         status.textContent = "";
 
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(function () {
+          controller.abort();
+        }, 15000);
+
         fetch(form.action, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "Accept": "application/json"
           },
-          body: JSON.stringify(response)
+          body: JSON.stringify(response),
+          signal: controller.signal
         })
           .then(function (result) {
+            window.clearTimeout(timeoutId);
             if (!result.ok) throw new Error("El servicio rechazó el envío.");
-            return result.json();
+            return result.text();
           })
           .then(function () {
             form.reset();
@@ -832,9 +839,14 @@
             submitButton.textContent = "¡Enviado!";
           })
           .catch(function (error) {
-            status.textContent = error && error.message
-              ? "No pudimos enviar tu respuesta: " + error.message
-              : "No pudimos enviar tu respuesta. Por favor, intentá de nuevo.";
+            window.clearTimeout(timeoutId);
+            if (error && error.name === "AbortError") {
+              status.textContent = "El envío está tardando demasiado. Por favor, intentá de nuevo.";
+            } else {
+              status.textContent = error && error.message
+                ? "No pudimos enviar tu respuesta: " + error.message
+                : "No pudimos enviar tu respuesta. Por favor, intentá de nuevo.";
+            }
             status.classList.add("is-error");
             submitButton.disabled = false;
             submitButton.textContent = "Enviar confirmación";
