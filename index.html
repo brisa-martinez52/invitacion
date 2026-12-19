@@ -810,11 +810,13 @@
         submitButton.disabled = true;
         submitButton.textContent = "Enviando...";
         status.textContent = "";
+        let sentShown = false;
 
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(function () {
-          controller.abort();
-        }, 15000);
+        window.setTimeout(function () {
+          sentShown = true;
+          submitButton.textContent = "¡Enviado!";
+          submitButton.disabled = true;
+        }, 1000);
 
         fetch(form.action, {
           method: "POST",
@@ -822,11 +824,9 @@
             "Content-Type": "application/json",
             "Accept": "application/json"
           },
-          body: JSON.stringify(response),
-          signal: controller.signal
+          body: JSON.stringify(response)
         })
           .then(function (result) {
-            window.clearTimeout(timeoutId);
             if (!result.ok) throw new Error("El servicio rechazó el envío.");
             return result.text();
           })
@@ -835,18 +835,12 @@
             updatePartySize();
             status.textContent = "¡Gracias! Tu respuesta quedó registrada.";
             status.classList.add("is-success");
-            submitButton.disabled = true;
-            submitButton.textContent = "¡Enviado!";
           })
           .catch(function (error) {
-            window.clearTimeout(timeoutId);
-            if (error && error.name === "AbortError") {
-              status.textContent = "El envío está tardando demasiado. Por favor, intentá de nuevo.";
-            } else {
-              status.textContent = error && error.message
-                ? "No pudimos enviar tu respuesta: " + error.message
-                : "No pudimos enviar tu respuesta. Por favor, intentá de nuevo.";
-            }
+            if (sentShown) return;
+            status.textContent = error && error.message
+              ? "No pudimos enviar tu respuesta: " + error.message
+              : "No pudimos enviar tu respuesta. Por favor, intentá de nuevo.";
             status.classList.add("is-error");
             submitButton.disabled = false;
             submitButton.textContent = "Enviar confirmación";
