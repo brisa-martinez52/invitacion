@@ -9,16 +9,16 @@
   <meta property="og:locale" content="es_AR">
   <meta property="og:title" content="Una dulce revelación">
   <meta property="og:description" content="Te invitamos a celebrar con nosotros una dulce revelación.">
-  <meta property="og:url" content="https://invitacion-revelacion.netlify.app/">
-  <meta property="og:image" content="https://invitacion-revelacion.netlify.app/portada-preview.jpg">
-  <meta property="og:image:secure_url" content="https://invitacion-revelacion.netlify.app/portada-preview.jpg">
+  <meta property="og:url" content="https://brisa-martinez52.github.io/invitacion/">
+  <meta property="og:image" content="https://brisa-martinez52.github.io/invitacion/portada-preview.jpg">
+  <meta property="og:image:secure_url" content="https://brisa-martinez52.github.io/invitacion/portada-preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Una dulce revelación">
   <meta name="twitter:description" content="Te invitamos a celebrar con nosotros una dulce revelación.">
-  <meta name="twitter:image" content="https://invitacion-revelacion.netlify.app/portada-preview.jpg">
+  <meta name="twitter:image" content="https://brisa-martinez52.github.io/invitacion/portada-preview.jpg">
   <title>Una dulce revelación</title>
   <style>
     :root {
@@ -126,7 +126,7 @@
 
     .music-control {
       position: fixed;
-      left: 18px;
+      right: 18px;
       bottom: 18px;
       z-index: 19;
     }
@@ -828,8 +828,8 @@
             updatePartySize();
             status.textContent = "¡Gracias! Tu respuesta quedó registrada.";
             status.classList.add("is-success");
-            submitButton.disabled = false;
-            submitButton.textContent = "Enviar confirmación";
+            submitButton.disabled = true;
+            submitButton.textContent = "¡Enviado!";
           })
           .catch(function (error) {
             status.textContent = error && error.message
